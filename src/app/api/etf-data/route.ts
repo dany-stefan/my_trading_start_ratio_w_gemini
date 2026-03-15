@@ -16,7 +16,16 @@ export async function GET() {
     const etfData: Record<string, any> = {};
 
     for (const symbol of symbols) {
-      const queryOptions = { period1: period1.toISOString() };
+      // Format as YYYY-MM-DD
+      const year = period1.getFullYear();
+      const month = String(period1.getMonth() + 1).padStart(2, '0');
+      const day = String(period1.getDate()).padStart(2, '0');
+      const formattedDate = `${year}-${month}-${day}`;
+      
+      const queryOptions = { 
+        period1: formattedDate,
+        period2: new Date() // v3 requires period2 to be defined if period1 is defined
+      };
       const historical = await yahooFinance.historical(symbol, queryOptions) as any[];
       
       const closes = historical.map((item: any) => item.close);
@@ -99,8 +108,8 @@ export async function GET() {
 
     return NextResponse.json(payload, { status: 200 });
 
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error fetching ETF Data:", error);
-    return NextResponse.json({ error: "Failed to fetch data" }, { status: 500 });
+    return NextResponse.json({ error: error.message || error.toString() }, { status: 500 });
   }
 }
