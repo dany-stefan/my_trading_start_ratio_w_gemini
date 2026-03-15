@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
-import yahooFinance from 'yahoo-finance2';
+import YahooFinance from 'yahoo-finance2';
 import { SMA, MACD, RSI } from 'technicalindicators';
+
+const yahooFinance = new YahooFinance();
 
 export async function GET() {
   try {
